@@ -56,11 +56,11 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 setBody(json.encodeToString(request))
             }
 
-        if (!response.status.isSuccess()) {
-            throw KlientFeil("Kunne ikke hente oppgave fra oppgave-api. Status: ${response.status}")
-        }
-
         val body = response.bodyAsText()
+        if (!response.status.isSuccess()) {
+            logger.error { "Kunne ikke opprettet oppgave med oppgave-api. Respons: $body" }
+            throw KlientFeil("Kunne ikke opprette oppgave med oppgave-api. Status: ${response.status}")
+        }
 
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
     }
