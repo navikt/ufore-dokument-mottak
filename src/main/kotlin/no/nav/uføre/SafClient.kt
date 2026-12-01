@@ -107,7 +107,7 @@ data class Journalpost(
     val kanal: String?,
     val dokumenter: List<Dokument>,
     val bruker: Bruker,
-    val tittel: String,
+    val tittel: String?,
 ) {
     // todo: dobbeltsjekke
     fun erDigitalSøknad() = kanal == "NAV_NO" && dokumenter.any { it.harJsonSøknad() }

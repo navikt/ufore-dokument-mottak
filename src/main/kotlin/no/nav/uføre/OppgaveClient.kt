@@ -35,7 +35,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 
     suspend fun opprettOppgave(journalpost: Journalpost) {
         val request = OpprettOppgaveRequest(
-            beskrivelse = journalpost.tittel,
+            beskrivelse = journalpost.tittel ?: "Uten tittel - test fra Uføre",
             kategorisering = Kategorisering(
                 tema = Kode("UFO"),
                 oppgavetype = Kode("JFR"),
