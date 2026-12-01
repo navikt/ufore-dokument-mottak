@@ -2,6 +2,7 @@
   "data": {
     "journalpost": {
       "journalpostId": "771888888",
+      "tittel": "Søknad om uføretrygd",
       "bruker": {
         "id": "1",
         "type": "FNR"

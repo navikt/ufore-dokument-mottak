@@ -7,6 +7,7 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import teamLogsMarker
 
 private val logger = KotlinLogging.logger { }
 
@@ -34,7 +35,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 
     suspend fun opprettOppgave(journalpost: Journalpost) {
         val request = OpprettOppgaveRequest(
-            beskrivelse = "En testoppgave fra Team Uføre",
+            beskrivelse = journalpost.tittel,
             kategorisering = Kategorisering(
                 tema = Kode("UFO"),
                 oppgavetype = Kode("JFR"),
@@ -42,7 +43,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 behandlingstype = avgjørBehandlingstype(journalpost)
             ),
             bruker = BrukerTilOppgave(
-                ident = "", // TODO: hent ident fra journalpost
+                ident = journalpost.bruker.id,
                 type = "PERSON"
             ),
             arkivreferanse = Arkivreferanse(journalpost.journalpostId)
@@ -54,6 +55,14 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("OPPGAVE_SCOPE"))}")
                 setBody(request)
             }
+
+        if (!response.status.isSuccess()) {
+            throw KlientFeil("Kunne ikke hente oppgave fra oppgave-api. Status: ${response.status}")
+        }
+
+        val body = response.bodyAsText()
+
+        logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
     }
 
     private fun avgjørBehandlingstema(journalpost: Journalpost) = Kode(

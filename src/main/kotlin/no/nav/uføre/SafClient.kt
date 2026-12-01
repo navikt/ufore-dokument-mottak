@@ -26,6 +26,7 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
         val body = """query {
           journalpost(journalpostId: "$journalpostId") {
             journalpostId
+            tittel
             behandlingstema
             bruker {
               id
@@ -106,6 +107,7 @@ data class Journalpost(
     val kanal: String?,
     val dokumenter: List<Dokument>,
     val bruker: Bruker,
+    val tittel: String,
 ) {
     // todo: dobbeltsjekke
     fun erDigitalSøknad() = kanal == "NAV_NO" && dokumenter.any { it.harJsonSøknad() }

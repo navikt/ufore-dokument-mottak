@@ -1,7 +1,6 @@
 package no.nav.uføre
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.github.oshai.kotlinlogging.Marker
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.http.*
@@ -14,9 +13,6 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import kotlinx.coroutines.runBlocking
 
 private val logger = KotlinLogging.logger {}
-val teamLogsMarker = object : Marker {
-    override fun getName() = "TEAM_LOGS"
-}
 
 fun main() {
     logger.info { "Starter server" }
