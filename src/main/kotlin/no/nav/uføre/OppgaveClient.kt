@@ -41,7 +41,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 behandlingstema = avgjørBehandlingstema(journalpost),
                 behandlingstype = avgjørBehandlingstype(journalpost)
             ),
-            bruker = Bruker(
+            bruker = BrukerTilOppgave(
                 ident = "", // TODO: hent ident fra journalpost
                 type = "PERSON"
             ),
@@ -76,7 +76,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 data class OpprettOppgaveRequest(
     val beskrivelse: String,
     val kategorisering: Kategorisering,
-    val bruker: Bruker,
+    val bruker: BrukerTilOppgave,
     val arkivreferanse: Arkivreferanse,
 )
 
@@ -94,7 +94,7 @@ data class Kode(
 )
 
 @Serializable
-data class Bruker(
+data class BrukerTilOppgave(
     val ident: String,
     val type: String,
 )

@@ -2,6 +2,10 @@
   "data": {
     "journalpost": {
       "journalpostId": "771899999",
+      "bruker": {
+        "id": "1",
+        "type": "FNR"
+      },
       "kanal": "NAV_NO",
       "dokumenter": [
         {

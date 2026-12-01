@@ -27,6 +27,10 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
           journalpost(journalpostId: "$journalpostId") {
             journalpostId
             behandlingstema
+            bruker {
+              id
+              type
+            }
             kanal
             dokumenter {
               dokumentInfoId
@@ -101,6 +105,7 @@ data class Journalpost(
     val behandlingstema: String? = null,
     val kanal: String?,
     val dokumenter: List<Dokument>,
+    val bruker: Bruker,
 ) {
     // todo: dobbeltsjekke
     fun erDigitalSøknad() = kanal == "NAV_NO" && dokumenter.any { it.harJsonSøknad() }
@@ -113,6 +118,12 @@ data class Journalpost(
         else -> SøknadsKategori.UKJENT
     }
 }
+
+@Serializable
+data class Bruker(
+    val id: String,
+    val type: BrukerIdType
+)
 
 @Serializable
 data class Dokument(
@@ -129,6 +140,11 @@ data class Dokument(
     fun erSøknad() = brevkode == "NAV 12-06.05" || brevkode == "NAVp 12-06.05"
 }
 
+enum class BrukerIdType {
+    AKTOERID,
+    FNR,
+    ORGNR
+}
 
 // TODO: slå opp i kodeverk istedenfor hardkoding https://kodeverk.ansatt.nav.no/kodeverk/Variantformater
 enum class Variantformat {
