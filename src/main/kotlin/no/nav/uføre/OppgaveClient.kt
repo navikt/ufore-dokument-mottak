@@ -53,7 +53,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
             httpClient.post("$url/api/v2/oppgaver/") {
                 contentType(ContentType.Application.Json)
                 header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("OPPGAVE_SCOPE"))}")
-                setBody(request)
+                setBody(json.encodeToString(request))
             }
 
         if (!response.status.isSuccess()) {
