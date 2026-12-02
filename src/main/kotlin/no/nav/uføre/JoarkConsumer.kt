@@ -79,8 +79,7 @@ class JoarkConsumer(private val consumer: Consumer<String, GenericRecord>, priva
     private fun skalBehandle(melding: ConsumerRecord<String, GenericRecord>): Boolean {
         val tema = melding.value().get("temaNytt")
         val hendelsesType = melding.value().get("hendelsesType")
-        val journalpostStatus = melding.value().get("journalpostStatus")
         val mottaksKanal = melding.value().get("mottaksKanal")
-        return tema == "UFO" && hendelsesType == "JournalpostMottatt" && journalpostStatus == "MOTTATT" && mottaksKanal != "EESSI"
+        return tema == "UFO" && hendelsesType == "JournalpostMottatt" && mottaksKanal != "EESSI"
     }
 }

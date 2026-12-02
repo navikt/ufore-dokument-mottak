@@ -41,7 +41,7 @@ fun lagJoarkHendelse(
         put("hendelsesId", journalpostId.toString())
         put("versjon", journalpostId.toInt())
         put("hendelsesType", hendelsesType)
-        put("journalpostStatus", "MOTTATT")
+        put("journalpostStatus", "journalpostStatus")
         put("temaGammelt", tema)
         put("temaNytt", tema)
         put("mottaksKanal", mottakskanal)
