@@ -47,8 +47,6 @@ class JoarkConsumer(private val consumer: Consumer<String, GenericRecord>, priva
             meldinger.forEach { melding ->
                 if (skalBehandle(melding)) {
                     logger.info { "Fikk melding med nøkkel: ${melding.key()}" }
-
-                    // skal du behandle - hva skal du?
                     søknadService.mottaDokument(melding)
                 }
                 offsets[TopicPartition(melding.topic(), melding.partition())] = melding.offset() + 1
