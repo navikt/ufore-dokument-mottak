@@ -17,6 +17,9 @@ class SøknadService(
     suspend fun mottaDokument(melding: ConsumerRecord<String, GenericRecord>) {
         val journalpost = safClient.hentJournalpost(melding.key())
 
+        // TODO: ikke hente dokument om journalposten allerede er journalført?
+        logger.info { "Journalpost ${journalpost.journalpostId} har status ${journalpost.journalstatus}" }
+
         målinger.kategoriserSøknad(journalpost)
         målinger.tellTitler(journalpost)
 
