@@ -3,6 +3,7 @@
     "journalpost": {
       "journalpostId": "771899999",
       "tittel": "Søknad om uføretrygd",
+      "journalstatus": "MOTTATT",
       "bruker": {
         "id": "1",
         "type": "FNR"
