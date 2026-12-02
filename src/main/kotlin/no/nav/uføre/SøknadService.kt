@@ -1,10 +1,8 @@
 package no.nav.uføre
 
-import erDev
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.avro.generic.GenericRecord
 import org.apache.kafka.clients.consumer.ConsumerRecord
-import teamLogsMarker
 
 private val logger = KotlinLogging.logger {}
 
