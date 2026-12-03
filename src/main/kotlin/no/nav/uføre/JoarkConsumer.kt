@@ -47,8 +47,6 @@ class JoarkConsumer(private val consumer: Consumer<String, GenericRecord>, priva
             meldinger.forEach { melding ->
                 if (skalBehandle(melding)) {
                     logger.info { "Fikk melding med nøkkel: ${melding.key()}" }
-
-                    // skal du behandle - hva skal du?
                     søknadService.mottaDokument(melding)
                 }
                 offsets[TopicPartition(melding.topic(), melding.partition())] = melding.offset() + 1
@@ -79,7 +77,8 @@ class JoarkConsumer(private val consumer: Consumer<String, GenericRecord>, priva
     private fun skalBehandle(melding: ConsumerRecord<String, GenericRecord>): Boolean {
         val tema = melding.value().get("temaNytt")
         val hendelsesType = melding.value().get("hendelsesType")
+        val journalpostStatus = melding.value().get("journalpostStatus")
         val mottaksKanal = melding.value().get("mottaksKanal")
-        return tema == "UFO" && hendelsesType == "JournalpostMottatt" && mottaksKanal != "EESSI"
+        return tema == "UFO" && hendelsesType == "JournalpostMottatt" && journalpostStatus == "MOTTATT" && mottaksKanal != "EESSI"
     }
 }
