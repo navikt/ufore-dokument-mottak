@@ -35,13 +35,14 @@ fun lagJoarkHendelse(
     tema: String,
     hendelsesType: String,
     mottakskanal: String = "mottakskanal",
+    journalpostStatus: String = "MOTTATT",
 ): GenericData.Record =
     GenericData.Record(joarkjournalfoeringhendelserAvroSchema).apply {
         put("journalpostId", journalpostId)
         put("hendelsesId", journalpostId.toString())
         put("versjon", journalpostId.toInt())
         put("hendelsesType", hendelsesType)
-        put("journalpostStatus", "MOTTATT")
+        put("journalpostStatus", journalpostStatus)
         put("temaGammelt", tema)
         put("temaNytt", tema)
         put("mottaksKanal", mottakskanal)

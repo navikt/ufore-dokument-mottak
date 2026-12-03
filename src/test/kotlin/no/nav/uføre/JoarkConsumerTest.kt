@@ -3,6 +3,7 @@ package no.nav.uføre
 import io.kotest.assertions.nondeterministic.eventually
 import io.mockk.Runs
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.delay
@@ -58,7 +59,23 @@ class JoarkConsumerTest {
 
         // then
         val actual = mockConsumer.committed(setOf(topicPartition))
+        coVerify { søknadService.mottaDokument(record) }
         assertEquals(2, actual[topicPartition]?.offset())
+    }
+
+    @Test
+    fun `hvis journalposten allerede er JOURNALFOERT så behandler vi den ikke videre`() {
+        val joarkHendelseMedStatus = lagJoarkHendelse(journalpostId.toLong(), "UFO", "JournalpostMottatt", "NAV_NO", "JOURNALFOERT")
+        val record: ConsumerRecord<String, GenericRecord> = ConsumerRecord("topic", 1, 1, journalpostId, joarkHendelseMedStatus)
+
+        // when
+        joarkConsumer.start()
+        mockConsumer.addRecord(record)
+
+        runBlocking { delay(500.milliseconds) }
+
+        // then
+        coVerify(exactly = 0) { søknadService.mottaDokument(record) }
     }
 
     @Test
