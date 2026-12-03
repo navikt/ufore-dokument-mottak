@@ -1,8 +1,6 @@
 package no.nav.uføre
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.avro.generic.GenericRecord
-import org.apache.kafka.clients.consumer.ConsumerRecord
 
 private val logger = KotlinLogging.logger {}
 
@@ -12,8 +10,8 @@ class SøknadService(
     private val målinger: Målinger
 ) {
 
-    suspend fun mottaDokument(melding: ConsumerRecord<String, GenericRecord>) {
-        val journalpost = safClient.hentJournalpost(melding.key())
+    suspend fun mottaDokument(journalpostId: String) {
+        val journalpost = safClient.hentJournalpost(journalpostId)
 
         if (journalpost.journalstatus != Journalstatus.MOTTATT) {
             logger.info { "Avslutter videre behandling da journalpost ${journalpost.journalpostId} har status ${journalpost.journalstatus}" }

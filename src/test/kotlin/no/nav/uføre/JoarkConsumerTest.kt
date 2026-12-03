@@ -49,7 +49,7 @@ class JoarkConsumerTest {
     @Test
     fun `hvis meldingshåndtering kjører uten feil så skal vi committe neste offset`() {
         val record: ConsumerRecord<String, GenericRecord> = ConsumerRecord("topic", 1, 1, journalpostId, joarkHendelse)
-        coEvery { søknadService.mottaDokument(record) } just Runs
+        coEvery { søknadService.mottaDokument(journalpostId) } just Runs
 
         // when
         joarkConsumer.start()
@@ -59,7 +59,7 @@ class JoarkConsumerTest {
 
         // then
         val actual = mockConsumer.committed(setOf(topicPartition))
-        coVerify { søknadService.mottaDokument(record) }
+        coVerify { søknadService.mottaDokument(journalpostId) }
         assertEquals(2, actual[topicPartition]?.offset())
     }
 
@@ -75,7 +75,7 @@ class JoarkConsumerTest {
         runBlocking { delay(500.milliseconds) }
 
         // then
-        coVerify(exactly = 0) { søknadService.mottaDokument(record) }
+        coVerify(exactly = 0) { søknadService.mottaDokument(journalpostId) }
     }
 
     @Test

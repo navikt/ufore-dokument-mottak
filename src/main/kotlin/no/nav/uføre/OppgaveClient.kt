@@ -68,14 +68,14 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
         when {
             !journalpost.behandlingstema.isNullOrEmpty() -> journalpost.behandlingstema
             journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 22-06.01", "NAV 22-06.01") -> "ab0150"
-            else -> ""
+            else -> null
         }
     )
 
     private fun avgjørBehandlingstype(journalpost: Journalpost) = Kode(
         when {
             journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 90-00.08 K", "NAV 90-00.08 K") -> "ae0058"
-            else -> ""
+            else -> null
         }
     )
 }
@@ -98,7 +98,7 @@ data class Kategorisering(
 
 @Serializable
 data class Kode(
-    val kode: String,
+    val kode: String?,
 )
 
 @Serializable
