@@ -20,6 +20,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 contentType(ContentType.Application.Json)
                 parameter("statuskategori", "AAPEN")
                 parameter("oppgavetype", "JFR")
+                parameter("oppgavetype", "FDR")
                 parameter("journalpostId", journalpostId)
                 header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("OPPGAVE_SCOPE"))}")
             }
