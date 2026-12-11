@@ -5,8 +5,6 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -16,7 +14,6 @@ class TokenClient {
 
     suspend fun hentM2mToken(target: String): String {
         val response = restClient.post(System.getenv("NAIS_TOKEN_ENDPOINT")) {
-            contentType(ContentType.Application.Json)
             setBody(Json.encodeToString(M2mRequest(target, "entra_id")))
         }
         return json.decodeFromString<AccessToken>(response.bodyAsText()).access_token

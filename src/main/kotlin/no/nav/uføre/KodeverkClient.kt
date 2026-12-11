@@ -18,7 +18,6 @@ class KodeverkClient(private val httpClient: HttpClient, private val tokenClient
     suspend fun hentTemaSkjemaGjelder() {
 
         val response = httpClient.get("$url/api/v1/hierarki/TemaSkjemaGjelder/noder?spraak=nb") {
-            contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("KODEVERK_SCOPE"))}")
             header("Nav-Consumer-Id", "ufore-dokument-mottak")
         }

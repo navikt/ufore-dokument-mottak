@@ -48,7 +48,6 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
         }""".trimIndent()
 
         val response: HttpResponse = httpClient.post("$url/graphql") {
-            contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("SAF_SCOPE"))}")
             setBody(json.encodeToString(mapOf("query" to body)))
         }
@@ -67,7 +66,6 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
 
         val response: HttpResponse =
             httpClient.get("$url/rest/hentdokument/$journalpostId/${dokumentInfoId}/${ORIGINAL}") {
-                contentType(ContentType.Application.Json)
                 header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("SAF_SCOPE"))}")
             }
 
@@ -107,11 +105,10 @@ data class Journalpost(
     val behandlingstema: String? = null,
     val kanal: String?,
     val dokumenter: List<Dokument>,
-    val bruker: Bruker,
+    val bruker: Bruker?,
     val tittel: String?,
     val journalstatus: Journalstatus,
 ) {
-    // todo: dobbeltsjekke
     fun erDigitalSøknad() = kanal == "NAV_NO" && dokumenter.any { it.harJsonSøknad() }
 
     fun erSkannetSøknad() = kanal == "SKAN_IM" && dokumenter.any { it.erSøknad() }

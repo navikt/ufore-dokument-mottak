@@ -17,7 +17,6 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
     suspend fun harJournalpostOppgave(journalpostId: String): Boolean {
         val response: HttpResponse =
             httpClient.get("$url/api/v1/oppgaver/") {
-                contentType(ContentType.Application.Json)
                 parameter("statuskategori", "AAPEN")
                 parameter("oppgavetype", "JFR")
                 parameter("oppgavetype", "FDR")
@@ -33,7 +32,9 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
         return body.antallTreffTotalt > 0 && body.oppgaver.isNotEmpty()
     }
 
-    suspend fun opprettOppgave(journalpost: Journalpost) {
+    suspend fun opprettJournalføringsOppgave(journalpost: Journalpost) {
+        requireNotNull(journalpost.bruker)
+
         val request = OpprettOppgaveRequest(
             beskrivelse = journalpost.tittel ?: "Uten tittel - test fra Uføre",
             kategorisering = Kategorisering(
@@ -48,44 +49,56 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
             ),
             arkivreferanse = Arkivreferanse(journalpost.journalpostId)
         )
+        opprettOppgave(request)
+    }
 
-        val response: HttpResponse =
-            httpClient.post("$url/api/v2/oppgaver/") {
-                contentType(ContentType.Application.Json)
-                header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("OPPGAVE_SCOPE"))}")
-                setBody(json.encodeToString(request))
-            }
+    suspend fun opprettFordelingsOppgave(journalpost: Journalpost) {
+        val request = OpprettOppgaveRequest(
+            kategorisering = Kategorisering(
+                tema = Kode("UFO"),
+                oppgavetype = Kode("FDR"),
+                behandlingstema = null,
+                behandlingstype = null
+            ),
+            arkivreferanse = Arkivreferanse(journalpost.journalpostId)
+        )
+        opprettOppgave(request)
+    }
+
+    private suspend fun opprettOppgave(request: OpprettOppgaveRequest) {
+        val response = httpClient.post("$url/api/v2/oppgaver/") {
+            header(HttpHeaders.Authorization, "Bearer ${tokenClient.hentM2mToken(System.getenv("OPPGAVE_SCOPE"))}")
+            setBody(json.encodeToString(request))
+        }
 
         val body = response.bodyAsText()
         if (!response.status.isSuccess()) {
-            logger.error { "Kunne ikke opprettet oppgave med oppgave-api. Respons: $body" }
+            logger.error { "Kunne ikke opprette oppgave med oppgave-api. Oppgavetype: ${request.kategorisering.oppgavetype}. Respons: $body" }
             throw KlientFeil("Kunne ikke opprette oppgave med oppgave-api. Status: ${response.status}")
         }
 
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
     }
 
-    private fun avgjørBehandlingstema(journalpost: Journalpost) = Kode(
+    private fun avgjørBehandlingstema(journalpost: Journalpost) =
         when {
-            !journalpost.behandlingstema.isNullOrEmpty() -> journalpost.behandlingstema
-            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 22-06.01", "NAV 22-06.01") -> "ab0150"
+            !journalpost.behandlingstema.isNullOrEmpty() -> Kode(journalpost.behandlingstema)
+            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 22-06.01", "NAV 22-06.01") -> Kode("ab0150")
             else -> null
         }
-    )
 
-    private fun avgjørBehandlingstype(journalpost: Journalpost) = Kode(
+    private fun avgjørBehandlingstype(journalpost: Journalpost) =
         when {
-            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 90-00.08 K", "NAV 90-00.08 K") -> "ae0058"
+            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 90-00.08 K", "NAV 90-00.08 K") -> Kode("ae0058")
             else -> null
         }
-    )
 }
 
 @Serializable
 data class OpprettOppgaveRequest(
-    val beskrivelse: String,
+    val beskrivelse: String? = null,
     val kategorisering: Kategorisering,
-    val bruker: BrukerTilOppgave,
+    val bruker: BrukerTilOppgave? = null,
     val arkivreferanse: Arkivreferanse,
 )
 
@@ -93,13 +106,13 @@ data class OpprettOppgaveRequest(
 data class Kategorisering(
     val tema: Kode,
     val oppgavetype: Kode,
-    val behandlingstema: Kode,
-    val behandlingstype: Kode,
+    val behandlingstema: Kode?,
+    val behandlingstype: Kode?,
 )
 
 @Serializable
 data class Kode(
-    val kode: String?,
+    val kode: String,
 )
 
 @Serializable

@@ -3,6 +3,7 @@ package no.nav.uføre
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -17,7 +18,11 @@ private val logger = KotlinLogging.logger {}
 fun main() {
     logger.info { "Starter server" }
 
-    val httpClient = HttpClient(CIO)
+    val httpClient = HttpClient(CIO) {
+        defaultRequest {
+            contentType(ContentType.Application.Json)
+        }
+    }
     val tokenClient = TokenClient()
     val kodeverkClient = KodeverkClient(httpClient, tokenClient)
     val safClient = SafClient(httpClient, tokenClient)
