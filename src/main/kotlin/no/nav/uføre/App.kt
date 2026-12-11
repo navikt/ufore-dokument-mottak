@@ -23,7 +23,7 @@ fun main() {
             contentType(ContentType.Application.Json)
         }
     }
-    val tokenClient = TokenClient()
+    val tokenClient = TokenClient(httpClient)
     val kodeverkClient = KodeverkClient(httpClient, tokenClient)
     val safClient = SafClient(httpClient, tokenClient)
     val oppgaveClient = OppgaveClient(httpClient, tokenClient)
