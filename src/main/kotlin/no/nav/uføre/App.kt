@@ -37,8 +37,6 @@ fun main() {
         kodeverkClient.hentTemaSkjemaGjelder()
     }
 
-    logger.info { "ei" }
-
     joarkConsumer.start()
 
     embeddedServer(Netty, port = 8080) {
