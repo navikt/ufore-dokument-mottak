@@ -1,10 +1,13 @@
 package no.nav.uføre
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.opentelemetry.context.Context
+import io.opentelemetry.extension.kotlin.asContextElement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.apache.avro.generic.GenericRecord
 import org.apache.kafka.clients.consumer.Consumer
 import org.apache.kafka.clients.consumer.ConsumerRecord
@@ -45,11 +48,13 @@ class JoarkConsumer(private val consumer: Consumer<String, GenericRecord>, priva
 
         try {
             meldinger.forEach { melding ->
-                if (skalBehandle(melding)) {
-                    logger.info { "Fikk melding med nøkkel: ${melding.key()}" }
-                    søknadService.mottaDokument(melding.key())
+                withContext(Context.current().asContextElement()) {
+                    if (skalBehandle(melding)) {
+                        logger.info { "Fikk melding med nøkkel: ${melding.key()}" }
+                        søknadService.mottaDokument(melding.key())
+                    }
+                    offsets[TopicPartition(melding.topic(), melding.partition())] = melding.offset() + 1
                 }
-                offsets[TopicPartition(melding.topic(), melding.partition())] = melding.offset() + 1
             }
 
         } catch (e: Exception) {
