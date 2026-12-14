@@ -33,13 +33,7 @@ class SøknadService(
 
         if (!harOppgave && erDev) {
             logger.info { "Prøver å opprette oppgave for journalpost: ${journalpost.journalpostId}" }
-
-            if (journalpost.bruker != null) {
-                oppgaveClient.opprettJournalføringsOppgave(journalpost)
-            } else {
-                oppgaveClient.opprettFordelingsOppgave(journalpost)
-            }
+            oppgaveClient.opprettJournalføringsOppgave(journalpost)
         }
-
     }
 }

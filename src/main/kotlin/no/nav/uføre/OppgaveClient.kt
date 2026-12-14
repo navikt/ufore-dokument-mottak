@@ -33,8 +33,6 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
     }
 
     suspend fun opprettJournalføringsOppgave(journalpost: Journalpost) {
-        requireNotNull(journalpost.bruker)
-
         val request = OpprettOppgaveRequest(
             beskrivelse = journalpost.tittel ?: "Uten tittel - test fra Uføre",
             kategorisering = Kategorisering(
@@ -43,10 +41,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
                 behandlingstema = avgjørBehandlingstema(journalpost),
                 behandlingstype = avgjørBehandlingstype(journalpost)
             ),
-            bruker = BrukerTilOppgave(
-                ident = journalpost.bruker.id,
-                type = "PERSON"
-            ),
+            bruker = journalpost.bruker?.let { BrukerTilOppgave(it.id, "PERSON") },
             arkivreferanse = Arkivreferanse(journalpost.journalpostId)
         )
         opprettOppgave(request)
