@@ -18,14 +18,19 @@ class SøknadService(
             return
         }
 
+        if (journalpost.bruker == null) {
+            logger.info { "Bruker er null for journalpost $journalpostId" }
+        }
+
         målinger.kategoriserSøknad(journalpost)
         målinger.tellTitler(journalpost)
 
         if (journalpost.erDigitalSøknad()) {
             val søknad = safClient.hentJsonDokument(journalpost)
             logger.info(teamLogsMarker) { "Hentet journalpost ${journalpost.journalpostId} med sivilstatus ${søknad.data.data.hvaErDinSivilstatus}" }
+            // TODO: automatisk journalføring
         } else {
-            // TODO: Opprett oppgave
+            // TODO: Opprett journalføringsoppgave
         }
 
         val harOppgave = oppgaveClient.harJournalpostOppgave(journalpost.journalpostId)
