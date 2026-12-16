@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
-class KodeverkClientTest {
+class KodeverkTemaUFOTest {
 
     @Test
     fun `godtar gjeldende UFO-mappinger fra kodeverket`() {
