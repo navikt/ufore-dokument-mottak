@@ -18,6 +18,22 @@ val behandlingstypeUFO = mapOf(
     "NAVe 90-00.08 K" to "ae0058"
 )
 
+internal fun avgjørBehandlingstema(journalpost: Journalpost): Kode? {
+    val behandlingstema = journalpost.behandlingstema
+    if (!behandlingstema.isNullOrEmpty()) return Kode(behandlingstema).also { logger.info { "Fant behandlingstema $behandlingstema for journalpost ${journalpost.journalpostId}" } }
+    val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
+    val behandlingsTemaFraKodeverk = behandlingstemaUFO[brevkode] ?: return null
+    logger.info { "Fant behandlingstema $behandlingsTemaFraKodeverk for brevkode $brevkode og journalpost ${journalpost.journalpostId}" }
+    return Kode(behandlingsTemaFraKodeverk)
+}
+
+internal fun avgjørBehandlingstype(journalpost: Journalpost): Kode? {
+    val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
+    val behandlingsTypeFraKodeverk = behandlingstypeUFO[brevkode] ?: return null
+    logger.info { "Fant behandlingstype $behandlingsTypeFraKodeverk for brevkode $brevkode og journalpost ${journalpost.journalpostId}" }
+    return Kode(behandlingsTypeFraKodeverk)
+}
+
 internal fun validerKodeverkMotTemaUFO(kodeverk: String) {
     val undernoderFraKodeverk = Json.parseToJsonElement(kodeverk)
         .jsonObject

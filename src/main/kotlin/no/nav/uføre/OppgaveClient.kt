@@ -85,22 +85,6 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
     }
-
-    private fun avgjørBehandlingstema(journalpost: Journalpost): Kode? {
-        val behandlingstema = journalpost.behandlingstema
-        if (!behandlingstema.isNullOrEmpty()) return Kode(behandlingstema).also { logger.info { "Fant behandlingstema $behandlingstema for journalpost ${journalpost.journalpostId}" } }
-        val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
-        val behandlingsTemaFraKodeverk = behandlingstemaUFO[brevkode] ?: return null
-        logger.info { "Fant behandlingstema $behandlingsTemaFraKodeverk for brevkode $brevkode og journalpost ${journalpost.journalpostId}" }
-        return Kode(behandlingsTemaFraKodeverk)
-    }
-
-    private fun avgjørBehandlingstype(journalpost: Journalpost): Kode? {
-        val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
-        val behandlingsTypeFraKodeverk = behandlingstypeUFO[brevkode] ?: return null
-        logger.info { "Fant behandlingstype $behandlingsTypeFraKodeverk for brevkode $brevkode og journalpost ${journalpost.journalpostId}" }
-        return Kode(behandlingsTypeFraKodeverk)
-    }
 }
 
 @Serializable
