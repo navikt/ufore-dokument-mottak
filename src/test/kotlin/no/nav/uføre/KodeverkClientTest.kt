@@ -1,20 +1,11 @@
 package no.nav.uføre
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
-import io.mockk.coEvery
-import io.mockk.mockk
-import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class KodeverkClientTest {
+
     @Test
     fun `godtar gjeldende UFO-mappinger fra kodeverket`() {
         val response =
@@ -35,9 +26,7 @@ class KodeverkClientTest {
             }"""
 
         assertDoesNotThrow {
-            runBlocking {
-                validerKodeverk(response)
-            }
+            validerKodeverkMotTemaUFO(response)
         }
     }
 
@@ -62,9 +51,7 @@ class KodeverkClientTest {
             }"""
 
         assertThrows<KlientFeil> {
-            runBlocking {
-                validerKodeverk(response)
-            }
+            validerKodeverkMotTemaUFO(response)
         }
     }
 
@@ -88,9 +75,7 @@ class KodeverkClientTest {
             }"""
 
         assertThrows<KlientFeil> {
-            runBlocking {
-                validerKodeverk(response)
-            }
+            validerKodeverkMotTemaUFO(response)
         }
     }
 
@@ -113,9 +98,7 @@ class KodeverkClientTest {
             }"""
 
         assertThrows<KlientFeil> {
-            runBlocking {
-                validerKodeverk(response)
-            }
+            validerKodeverkMotTemaUFO(response)
         }
     }
 
@@ -139,34 +122,7 @@ class KodeverkClientTest {
             }"""
 
         assertThrows<KlientFeil> {
-            runBlocking {
-                validerKodeverk(response)
-            }
+            validerKodeverkMotTemaUFO(response)
         }
     }
-
-    private suspend fun validerKodeverk(response: String) {
-        val tokenClient = mockk<TokenClient>()
-        coEvery { tokenClient.hentM2mToken(any()) } returns "test-token"
-
-        val httpClient = HttpClient(
-            MockEngine {
-                respond(
-                    content = response,
-                    status = HttpStatusCode.OK,
-                    headers = headersOf(
-                        HttpHeaders.ContentType,
-                        ContentType.Application.Json.toString()
-                    )
-                )
-            }
-        )
-
-        try {
-            KodeverkClient(httpClient, tokenClient).hentTemaSkjemaGjelder()
-        } finally {
-            httpClient.close()
-        }
-    }
-
 }

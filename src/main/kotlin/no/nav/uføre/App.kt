@@ -34,8 +34,8 @@ fun main() {
     val joarkConsumer = JoarkConsumer(consumer, søknadService)
 
     runBlocking {
-        kodeverkClient.hentTemaSkjemaGjelder()
-
+        val kodeverk = kodeverkClient.hentTemaSkjemaGjelder()
+        validerKodeverkMotTemaUFO(kodeverk)
     }
 
     joarkConsumer.start()
