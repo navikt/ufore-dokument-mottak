@@ -19,4 +19,4 @@ jobs:
       - uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7
         env:
           CLUSTER: prod-gcp
-          RESOURCE: alerts/alert-manager-config.yaml,alerts/alerts.yaml
+          RESOURCE: alerts/alerts.yaml
