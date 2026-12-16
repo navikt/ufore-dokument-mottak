@@ -79,7 +79,7 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
 }
 
 class ManglerJsonDokumentException(journalpostId: String) : RuntimeException("Mangler JSON-dokument for journalpostId $journalpostId")
-class KlientFeil(melding: String) : RuntimeException(melding)
+class KlientFeil(melding: String, val status: HttpStatusCode? = null) : RuntimeException(melding)
 
 enum class SøknadsKategori {
     DIGITAL, SKANNET, UKJENT

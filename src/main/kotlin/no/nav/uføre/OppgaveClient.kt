@@ -44,7 +44,18 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
             bruker = journalpost.bruker?.let { BrukerTilOppgave(it.id, "PERSON") },
             arkivreferanse = Arkivreferanse(journalpost.journalpostId)
         )
-        opprettOppgave(request)
+
+        try {
+            opprettOppgave(request)
+
+        } catch (exception: KlientFeil) {
+            val kunneIkkeFordeleOppgave = exception.status == HttpStatusCode.UnprocessableEntity
+            if (kunneIkkeFordeleOppgave) {
+                opprettFordelingsOppgave(journalpost)
+            } else {
+                throw exception
+            }
+        }
     }
 
     suspend fun opprettFordelingsOppgave(journalpost: Journalpost) {
@@ -69,7 +80,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
         val body = response.bodyAsText()
         if (!response.status.isSuccess()) {
             logger.error { "Kunne ikke opprette oppgave med oppgave-api. Oppgavetype: ${request.kategorisering.oppgavetype}. Respons: $body" }
-            throw KlientFeil("Kunne ikke opprette oppgave med oppgave-api. Status: ${response.status}")
+            throw KlientFeil("Kunne ikke opprette oppgave med oppgave-api. Status: ${response.status}", response.status)
         }
 
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
