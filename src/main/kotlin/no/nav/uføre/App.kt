@@ -35,6 +35,7 @@ fun main() {
 
     runBlocking {
         kodeverkClient.hentTemaSkjemaGjelder()
+
     }
 
     joarkConsumer.start()

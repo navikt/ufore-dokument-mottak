@@ -75,18 +75,20 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
     }
 
-    private fun avgjørBehandlingstema(journalpost: Journalpost) =
-        when {
-            !journalpost.behandlingstema.isNullOrEmpty() -> Kode(journalpost.behandlingstema)
-            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 22-06.01", "NAV 22-06.01") -> Kode("ab0150")
-            else -> null
-        }
+    private fun avgjørBehandlingstema(journalpost: Journalpost): Kode? {
+        val behandlingstema = journalpost.behandlingstema
+        if (!behandlingstema.isNullOrEmpty()) return Kode(behandlingstema)
 
-    private fun avgjørBehandlingstype(journalpost: Journalpost) =
-        when {
-            journalpost.dokumenter.firstOrNull()?.brevkode in listOf("NAVe 90-00.08 K", "NAV 90-00.08 K") -> Kode("ae0058")
-            else -> null
-        }
+        val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
+        val tema = behandlingstemaUFO[brevkode] ?: return null
+        return Kode(tema)
+    }
+
+    private fun avgjørBehandlingstype(journalpost: Journalpost): Kode? {
+        val brevkode = journalpost.dokumenter.firstOrNull()?.brevkode ?: return null
+        val tema = behandlingstypeUFO[brevkode] ?: return null
+        return Kode(tema)
+    }
 }
 
 @Serializable

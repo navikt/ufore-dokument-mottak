@@ -58,5 +58,7 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     environment("NAIS_TOKEN_ENDPOINT", "http://localhost/token")
     environment("SAF_SCOPE", "api://localhost/.default")
+    environment("KODEVERK_URL", "http://localhost")
+    environment("KODEVERK_SCOPE", "api://localhost/.default")
     jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
 }
