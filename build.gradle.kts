@@ -13,7 +13,7 @@ val ktorVersjon = "3.6.2"
 
 dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.7")
-    implementation("io.opentelemetry:opentelemetry-extension-kotlin:1.69.0")
+    implementation("io.opentelemetry:opentelemetry-extension-kotlin:1.69.1")
     implementation("org.apache.kafka:kafka-clients:8.4.0-ccs")
     implementation("org.apache.avro:avro:1.12.2")
     implementation("io.confluent:kafka-avro-serializer:8.4.0")
