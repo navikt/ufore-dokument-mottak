@@ -9,7 +9,7 @@ repositories {
     maven("https://packages.confluent.io/maven/")
 }
 
-val ktorVersjon = "3.6.2"
+val ktorVersjon = "3.6.3"
 
 dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:8.0.7")
