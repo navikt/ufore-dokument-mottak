@@ -20,8 +20,6 @@ class SøknadService(
 
         if (journalpost.bruker == null) {
             logger.info { "Bruker er null for journalpost $journalpostId" }
-        } else {
-            logger.info { "Bruker er av typen ${journalpost.bruker.type}" }
         }
 
         målinger.kategoriserSøknad(journalpost)
