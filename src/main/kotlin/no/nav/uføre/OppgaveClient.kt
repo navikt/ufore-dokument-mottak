@@ -14,7 +14,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
     private val url = System.getenv("OPPGAVE_URL") ?: "en lokal URL"
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun harJournalpostOppgave(journalpostId: String): Boolean {
+    suspend fun harOppgave(journalpostId: String): Boolean {
         val response: HttpResponse =
             httpClient.get("$url/api/v1/oppgaver/") {
                 parameter("statuskategori", "AAPEN")
@@ -28,13 +28,13 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
             throw KlientFeil("Kunne ikke hente oppgave fra oppgave-api. Status: ${response.status}")
         }
 
-        val body = json.decodeFromString<OppgaveResponse>(response.bodyAsText())
-        return body.antallTreffTotalt > 0 && body.oppgaver.isNotEmpty()
+        (val antallTreffTotalt, val oppgaver) = json.decodeFromString<OppgaveResponse>(response.bodyAsText())
+        return antallTreffTotalt > 0 && oppgaver.isNotEmpty()
     }
 
     suspend fun opprettJournalføringsOppgave(journalpost: Journalpost) {
         val request = OpprettOppgaveRequest(
-            beskrivelse = journalpost.tittel ?: "Uten tittel - test fra Uføre",
+            beskrivelse = journalpost.tittel ?: "Uføretrygd uten tittel",
             kategorisering = Kategorisering(
                 tema = Kode("UFO"),
                 oppgavetype = Kode("JFR"),
@@ -79,8 +79,8 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 
         val body = response.bodyAsText()
         if (!response.status.isSuccess()) {
-            logger.error { "Kunne ikke opprette oppgave med oppgave-api. Oppgavetype: ${request.kategorisering.oppgavetype}. Respons: $body" }
-            throw KlientFeil("Kunne ikke opprette oppgave med oppgave-api. Status: ${response.status}", response.status)
+            logger.error { "Kunne ikke opprette oppgave. Oppgavetype: ${request.kategorisering.oppgavetype}. Respons: $body" }
+            throw KlientFeil("Kunne ikke opprette oppgave. Status: ${response.status}", response.status)
         }
 
         logger.info(teamLogsMarker) { "Opprettet oppgave: $body" }
@@ -91,6 +91,7 @@ class OppgaveClient(private val httpClient: HttpClient, private val tokenClient:
 data class OpprettOppgaveRequest(
     val beskrivelse: String? = null,
     val kategorisering: Kategorisering,
+    val nøkkelord: List<String>? = null,
     val bruker: BrukerTilOppgave? = null,
     val arkivreferanse: Arkivreferanse,
 )

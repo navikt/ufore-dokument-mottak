@@ -71,6 +71,10 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
 
         if (response.status == HttpStatusCode.OK) {
             val søknad = json.decodeFromString<Søknad>(response.bodyAsText())
+            if (søknad.formRevision != 76) {
+                // todo: kaste en exception?
+                logger.warn { "Nytt schema for søknad. Var revision 76, nå ${søknad.formRevision}. Vurder endringene" }
+            }
             return søknad
         } else {
            throw KlientFeil("Kunne ikke hente JSON-dokument fra Saf. Status: ${response.status}, body: ${response.bodyAsText()}")

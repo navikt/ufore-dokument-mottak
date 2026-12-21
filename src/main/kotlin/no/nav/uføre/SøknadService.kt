@@ -28,12 +28,12 @@ class SøknadService(
         if (journalpost.erDigitalSøknad()) {
             val søknad = safClient.hentJsonDokument(journalpost)
             logger.info(teamLogsMarker) { "Hentet journalpost ${journalpost.journalpostId} med sivilstatus ${søknad.data.data.hvaErDinSivilstatus}" }
-            // TODO: automatisk journalføring
+            // TODO: automatisk journalføring og opprett en oppgave som ikke er journalføringsoppgave
         } else {
             // TODO: Opprett journalføringsoppgave
         }
 
-        val harOppgave = oppgaveClient.harJournalpostOppgave(journalpost.journalpostId)
+        val harOppgave = oppgaveClient.harOppgave(journalpost.journalpostId)
         logger.info { "Har oppgave ${journalpost.journalpostId}: $harOppgave" }
 
         if (!harOppgave && erDev) {
