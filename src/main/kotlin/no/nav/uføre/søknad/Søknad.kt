@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import java.time.LocalDate
 
+// When regenerating this file, extract the revision from the JSON Schema's $id.
+const val revision = 76
+
 /**
  * Domenemodell for «Søknad om uføretrygd» (NAV 12-06.05), generert fra JSON Schema
  * `https://skjemabygging.nav.no/forms/nav120605/spec?revision=76` (docs/schema-prod.json).

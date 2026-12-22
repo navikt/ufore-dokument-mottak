@@ -71,9 +71,9 @@ class SafClient(private val httpClient: HttpClient, private val tokenClient: Tok
 
         if (response.status == HttpStatusCode.OK) {
             val søknad = json.decodeFromString<Søknad>(response.bodyAsText())
-            if (søknad.formRevision != 76) {
+            if (søknad.formRevision != no.nav.uføre.søknad.revision) {
                 // todo: kaste en exception?
-                logger.warn { "Nytt schema for søknad. Var revision 76, nå ${søknad.formRevision}. Vurder endringene" }
+                logger.warn { "Nytt schema for søknad? Forventet revision ${no.nav.uføre.søknad.revision}, fikk ${søknad.formRevision}. Vurder endringene" }
             }
             return søknad
         } else {

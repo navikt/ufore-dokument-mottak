@@ -1,14 +1,28 @@
 package no.nav.uføre.søknad
 
+import io.ktor.http.Url
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.io.path.Path
+import kotlin.io.path.readText
 
 class SøknadTest {
 
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun `modellens revisjon samsvarer med revisjonen i JSON-skjemaet`() {
+        val skjema = json.decodeFromString<JsonObject>(Path("docs/schema-prod.json").readText())
+        val skjemaId = Url(skjema.getValue("\$id").jsonPrimitive.content)
+        val skjemaRevisjon = requireNotNull(skjemaId.parameters["revision"]) { "Mangler revision i skjemaets \$id" }
+
+        assertEquals(revision, skjemaRevisjon.toInt())
+    }
 
     @Test
     fun `deserialiserer søknad med omdøpte felter, datoer og alle vedleggsformer`() {
