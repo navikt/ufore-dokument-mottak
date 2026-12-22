@@ -19,7 +19,7 @@ class SøknadTest {
     fun `modellens revisjon samsvarer med revisjonen i JSON-skjemaet`() {
         val skjema = json.decodeFromString<JsonObject>(Path("docs/schema-prod.json").readText())
         val skjemaId = Url(skjema.getValue("\$id").jsonPrimitive.content)
-        val skjemaRevisjon = requireNotNull(skjemaId.parameters["revision"]) { "Mangler revision i skjemaets \$id" }
+        val skjemaRevisjon = skjemaId.parameters["revision"]!!
 
         assertEquals(revision, skjemaRevisjon.toInt())
     }
